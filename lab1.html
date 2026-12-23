@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Climate Chart</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+<style>
+  td { text-align: left; }
+  table, th, td { border: 1px solid; }
+  .Parent { display: flex; flex-direction: row; }
+  .child1 { width: 70%; height: 100vh; }
+  .child2 { width: 30%; height: 100vh; }
+  canvas { width: 80% !important; height: 80% !important; }
+</style>
+</head>
+<body>
+<div class="Parent">
+  <div class="child1">
+    <center><canvas id="line-chart"></canvas></center>
+  </div>
+  <div class="child2">
+    <center>
+      <h3>Temperature</h3>
+      <table id="my_data" cellpadding="7"></table>
+    </center>
+  </div>
+</div>
+
+<script>
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun',
+                'Jul','Aug','Sep','Oct','Nov','Dec'];
+
+async function loadData() {
+  // Подключение данных по ссылке
+  const response = await fetch('https://raw.githubusercontent.com/RFUNN/JSON_Data/main/climate.json');
+  const data = await response.json();
+
+  // Вариант = id города (id=1 → Amsterdam)
+  const city = data.find(item => item.id === 1);
+  const rows = city.monthlyAvg;
+
+  // ---------- Таблица ----------
+  let html = `<tr><th>Month</th><th>High</th><th>Low</th></tr>`;
+  rows.forEach((r, i) => {
+    html += `<tr>
+      <td>${MONTHS[i]}</td>
+      <td>${r.high}</td>
+      <td>${r.low}</td>
+    </tr>`;
+  });
+  document.getElementById("my_data").innerHTML = html;
+
+  // ---------- График ----------
+  const high = rows.map(r => r.high);
+  const low  = rows.map(r => r.low);
+
+  new Chart(document.getElementById("line-chart"), {
+    type: 'line',
+    data: {
+      labels: MONTHS,
+      datasets: [
+        {
+          label: "High",
+          data: high,
+          borderColor: "red",
+          backgroundColor: "rgba(255,0,0,0.1)",
+          fill: false
+        },
+        {
+          label: "Low",
+          data: low,
+          borderColor: "blue",
+          backgroundColor: "rgba(0,0,255,0.1)",
+          fill: false
+        }
+      ]
+    },
+    options: {
+      title: {
+        display: true,
+        text: 'Temperature: ' + city.city
+      },
+      scales: {
+        yAxes: [{ ticks: { beginAtZero: true } }]
+      }
+    }
+  });
+}
+
+loadData();
+</script>
+</body>
+</html>
